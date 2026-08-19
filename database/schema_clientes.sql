@@ -1,0 +1,13 @@
+CREATE DATABASE IF NOT EXISTS productos_crud;
+
+USE productos_crud;
+
+CREATE TABLE IF NOT EXISTS clientes (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    telefono VARCHAR(20) NOT NULL,
+    direccion VARCHAR(200) NOT NULL,
+    email VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP NULL DEFAULT NULL,
+    updated_at TIMESTAMP NULL DEFAULT NULL
+);
