@@ -1,185 +1,834 @@
-# Productos CRUD — CodeIgniter 3
+# CRUD de Clientes — CodeIgniter 3
 
-CRUD de productos (crear, listar, editar, eliminar) hecho con CodeIgniter 3
-+ Query Builder + vistas PHP nativas, usando MySQL/MariaDB como base de
-datos y Bootstrap 5 (vía CDN) para el estilo. Es el mismo CRUD y la misma
-tabla `productos` que la versión de Laravel (`../laravel-productos-crud`)
-— sirve para comparar cómo resuelve cada framework exactamente lo mismo.
+Aplicación web desarrollada con **CodeIgniter 3** como ejercicio de familiarización con el framework para el proyecto integrador **"Oficina del Agua"**.
 
-## Requisitos
+El proyecto utiliza como punto de partida un CRUD de productos proporcionado como ejemplo y posteriormente se desarrolló desde cero un CRUD completo para una entidad diferente: **clientes**.
 
-- PHP 8.1 o superior (probado también en 8.5)
-- Composer
-- MySQL o MariaDB corriendo localmente (o accesible por red)
+El CRUD de clientes permite realizar las operaciones de:
 
-## 1. Instalar dependencias
+* Crear clientes.
+* Listar clientes.
+* Editar clientes.
+* Eliminar clientes.
+* Validar los datos enviados mediante formularios.
+* Proteger los formularios mediante CSRF.
 
-Si clonaste el proyecto sin la carpeta `vendor/`, instala las dependencias
-con Composer (incluye el propio núcleo de CodeIgniter vía
-`codeigniter/framework` y `vlucas/phpdotenv` para las variables de
-entorno):
+La aplicación utiliza **MariaDB** como sistema gestor de base de datos.
+
+---
+
+## 1. Nombre del proyecto
+
+**CRUD de Clientes — CodeIgniter 3**
+
+La aplicación corresponde a una prueba de concepto para el proyecto integrador **Oficina del Agua**, cuyo objetivo es practicar el desarrollo de operaciones CRUD utilizando CodeIgniter 3 antes de iniciar el desarrollo principal del proyecto.
+
+La entidad seleccionada para este ejercicio fue **clientes**.
+
+---
+
+## 2. Stack utilizado
+
+### Framework
+
+* **CodeIgniter 3**
+
+### Lenguaje
+
+* **PHP 8.5**
+
+### Base de datos
+
+* **MariaDB 12.3.2**
+* Puerto utilizado: `3306`
+
+### Dependencias
+
+* **Composer**
+* `codeigniter/framework`
+* `vlucas/phpdotenv`
+
+### Frontend
+
+* HTML5
+* PHP nativo para las vistas
+* Bootstrap 5 mediante CDN
+
+### Herramientas utilizadas
+
+* Visual Studio Code
+* Git
+* GitHub
+* PowerShell
+* MariaDB Client
+
+---
+
+## 3. Requisitos
+
+Para ejecutar el proyecto se necesita:
+
+* PHP 8.1 o superior.
+* PHP 8.5 recomendado para este proyecto.
+* Composer.
+* MariaDB instalado y ejecutándose.
+* Git, si se desea clonar el repositorio.
+* Navegador web.
+
+### Verificar PHP
+
+```bash
+php --version
+```
+
+### Verificar Composer
+
+```bash
+composer --version
+```
+
+### Verificar MariaDB
+
+```bash
+mariadb --version
+```
+
+En este proyecto se utilizó:
+
+```text
+MariaDB 12.3.2
+```
+
+El servidor de MariaDB utiliza el puerto:
+
+```text
+3306
+```
+
+---
+
+## 4. Instalación
+
+Si el proyecto fue obtenido desde GitHub, primero se debe clonar el repositorio:
+
+```bash
+git clone <URL_DEL_REPOSITORIO>
+```
+
+Ingresar a la carpeta del proyecto:
+
+```bash
+cd codeigniter-productos-crud
+```
+
+Instalar las dependencias mediante Composer:
 
 ```bash
 composer install
 ```
 
-## 2. Configurar las variables de entorno (`.env`)
+Este comando instala las dependencias definidas en `composer.json`, incluyendo el framework CodeIgniter y `vlucas/phpdotenv`.
 
-A diferencia de la instalación estándar de CodeIgniter 3 (que trae los
-datos de la BD escritos directamente en `application/config/database.php`),
-este proyecto se modificó para leer la configuración desde un archivo
-`.env` en la raíz — el mismo enfoque que usa Laravel. La carga ocurre en
-`index.php` (busca `.env` y lo carga con `vlucas/phpdotenv` antes de que
-arranque el framework).
+---
 
-Copia la plantilla y edítala con los datos de **tu** MySQL/MariaDB local:
+## 5. Configuración de variables de entorno
+
+El proyecto fue configurado para utilizar un archivo `.env` en la raíz.
+
+Esto permite mantener separada la configuración de la base de datos del código de la aplicación.
+
+Crear el archivo `.env` a partir de `.env.example`:
 
 ```bash
 cp .env.example .env
 ```
 
+En Windows PowerShell también puede utilizarse:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+El archivo `.env` debe contener la configuración correspondiente a MariaDB:
+
 ```env
 DB_HOSTNAME=localhost
 DB_USERNAME=root
-DB_PASSWORD=
+DB_PASSWORD=TU_CONTRASEÑA
 DB_DATABASE=productos_crud
 ```
 
-`application/config/database.php` ya está modificado para leer estas
-variables con `getenv()`; si no existe `.env`, cae en los valores por
-defecto (`localhost` / usuario y contraseña vacíos).
+Si el usuario `root` no tiene contraseña configurada, el valor puede dejarse vacío:
 
-## 3. Crear la base de datos y la tabla
-
-Importa el script incluido, que crea la base de datos y la tabla
-`productos` (misma estructura que la versión Laravel):
-
-```bash
-mysql -u root -p < database/schema.sql
+```env
+DB_PASSWORD=
 ```
 
-O ejecuta manualmente:
+La configuración de la conexión se encuentra en:
+
+```text
+application/config/database.php
+```
+
+Este archivo obtiene los valores mediante `getenv()`.
+
+La carga de las variables de entorno se realiza mediante `vlucas/phpdotenv` desde `index.php`.
+
+> El archivo `.env` no debe subirse al repositorio, ya que puede contener credenciales de acceso a la base de datos. El archivo `.env.example` sirve como plantilla.
+
+---
+
+## 6. Base de datos
+
+La aplicación utiliza **MariaDB 12.3.2** y el puerto `3306`.
+
+La base de datos utilizada es:
+
+```text
+productos_crud
+```
+
+Aunque el nombre original de la base de datos corresponde al CRUD de productos proporcionado como ejemplo, se reutilizó para mantener la estructura del ejercicio.
+
+### Crear la base de datos
+
+Desde el cliente de MariaDB:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS productos_crud;
-USE productos_crud;
+```
 
-CREATE TABLE IF NOT EXISTS productos (
+Seleccionar la base de datos:
+
+```sql
+USE productos_crud;
+```
+
+---
+
+## 7. Tabla `clientes`
+
+La tabla utilizada para el ejercicio práctico es `clientes`.
+
+Su estructura es:
+
+```sql
+CREATE TABLE IF NOT EXISTS clientes (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
-    precio DECIMAL(10,2) NOT NULL,
-    stock INT NOT NULL DEFAULT 0,
+    telefono VARCHAR(20) NOT NULL,
+    direccion VARCHAR(200) NOT NULL,
+    email VARCHAR(100) NOT NULL,
     created_at TIMESTAMP NULL DEFAULT NULL,
     updated_at TIMESTAMP NULL DEFAULT NULL
 );
 ```
 
-## 4. Levantar el servidor
+El script se encuentra en:
 
-```bash
-php -S localhost:8000
+```text
+database/schema_clientes.sql
 ```
 
-Abre
-[http://localhost:8000/index.php/productos](http://localhost:8000/index.php/productos)
-en el navegador.
+Para ejecutarlo desde MariaDB se puede utilizar:
 
-> CodeIgniter 3 no reescribe la URL para quitar `index.php` a menos que
-> configures un `.htaccess` con mod_rewrite (como harías en un hosting
-> real con Apache). Para este demo local con el servidor embebido de PHP,
-> `index.php` en la URL es lo esperado.
+```bash
+mariadb -u root -p productos_crud < database/schema_clientes.sql
+```
 
-## Estructura relevante
+También puede ejecutarse directamente desde el cliente de MariaDB.
 
-- `application/models/Producto_model.php` — Query Builder (`insert`,
-  `update`, `delete`, `get`).
-- `application/controllers/Productos.php` — controlador con las acciones
-  del CRUD (`index`, `crear`, `editar`, `eliminar`).
-- `application/views/productos/` — vistas (`index`, `crear`, `editar`).
-- `application/views/templates/` — `header`/`footer` compartidos con
-  Bootstrap 5 vía CDN.
-- `application/config/routes.php` — `productos` como controlador por
-  defecto.
-- `database/schema.sql` — script de creación de la base de datos y tabla.
+Para verificar la tabla:
 
-## Notas
+```sql
+USE productos_crud;
+SHOW TABLES;
+```
 
-- El código no usa tipado estricto en los métodos del modelo/controlador
-  a propósito — es tipado ligero, como se ve típicamente en proyectos
-  CodeIgniter 3.
-- Los formularios usan los helpers de formulario de CI3 (`form_open`,
-  `form_input`, `form_label`) y la librería `form_validation`, en vez de
-  HTML plano — es el equivalente conceptual del `FormRequest` de Laravel.
-- Se activó `$config['csrf_protection'] = TRUE` en
-  `application/config/config.php` para que los formularios incluyan token
-  CSRF automáticamente (vía `form_open()`), igual que `@csrf` en Blade.
-- CodeIgniter 3 es un framework legado que predata PHP 8.2: en PHP 8.2+
-  vas a ver avisos de "deprecated" por el uso de propiedades dinámicas en
-  su núcleo. Ya se ajustó `index.php` para ocultar ese ruido puntual en el
-  entorno `development` (`error_reporting(E_ALL & ~E_DEPRECATED)`) — el
-  resto de errores sigue mostrándose con normalidad.
-- Si ves "A Database Error Occurred — Unable to connect to your database
-  server", es porque MySQL/MariaDB no está corriendo o los datos del
-  `.env` no coinciden con tu instalación local — no es un bug del CRUD.
-- Al correr `composer install` puede aparecer un error inofensivo de un
-  script (`sed: invalid command code v`) al instalar una dependencia de
-  testing (`vfsstream`) — es un script pensado para Linux/GNU `sed` que
-  falla en macOS (BSD `sed`); no afecta a la aplicación en sí.
+Y:
 
-## 🧪 Ejercicio de práctica — antes de arrancar el proyecto
+```sql
+DESCRIBE clientes;
+```
 
-**Modalidad**: por equipo — para los equipos a los que les tocó **CodeIgniter 3**
-en el proyecto integrador "Oficina del Agua".
-**Entrega**: sábado 22 de agosto (antes de pasar a la Semana 2 — desarrollo del
-proyecto).
+---
 
-### Objetivo
+## 8. CRUD implementado
 
-Esta carpeta es el ejemplo, no el ejercicio. La prueba de concepto es que tu
-equipo tome esta misma estructura como plantilla y construya, desde cero, un
-CRUD completo (crear, listar, editar, eliminar) para una **entidad distinta**
-de `productos` — para practicar el framework con las manos antes de que el
-esfuerzo real se vaya al proyecto.
+El ejercicio solicitado consistía en construir un CRUD completo para una entidad diferente de `productos`.
 
-### Qué tabla elegir
+La entidad seleccionada fue:
 
-Elige una entidad simple relacionada con "Oficina del Agua" — no hace falta
-que sea una de las tablas finales del proyecto ni que el modelo de datos sea
-definitivo, solo que sirva para practicar el flujo completo. Por ejemplo:
-`clientes`, `contadores` o `tarifas`.
+```text
+clientes
+```
 
-### Pasos (siguiendo el mismo patrón que `productos`)
+### Operaciones implementadas
 
-1. Diseña la tabla nueva y agrégala a un script SQL propio (por ejemplo
-   `database/schema_<entidad>.sql`).
-2. **Modelo**: crea `application/models/<Entidad>_model.php` usando Query
-   Builder (`insert`, `update`, `delete`, `get`) — copia
-   `Producto_model.php` como punto de partida y adapta los campos.
-3. **Controlador**: crea `application/controllers/<Entidad>.php` con las
-   mismas acciones que `Productos.php` (`index`, `crear`, `editar`,
-   `eliminar`).
-4. **Vistas**: crea `application/views/<entidad>/` con `index`, `crear` y
-   `editar`, reutilizando `application/views/templates/header` y `footer`
-   para mantener el mismo look con Bootstrap 5.
-5. **Ruta**: accede por `index.php/<entidad>`, o agrégala en
-   `application/config/routes.php` si quieres que sea la ruta por defecto.
-6. Prueba las 4 operaciones en el navegador contra tu MySQL/MariaDB local
-   antes de dar por terminado.
+| Operación | Descripción                            |
+| --------- | -------------------------------------- |
+| Crear     | Registra un nuevo cliente              |
+| Listar    | Muestra todos los clientes registrados |
+| Editar    | Permite modificar un cliente existente |
+| Eliminar  | Elimina un cliente registrado          |
 
-### Requisitos técnicos
+Todas las operaciones utilizan MariaDB como fuente real de datos.
 
-- MySQL/MariaDB real (no arrays en memoria ni datos hardcodeados).
-- Reutiliza los helpers de formulario de CI3 (`form_open`, `form_input`) y
-  la librería `form_validation` — igual que en el ejemplo, nada de HTML de
-  formulario sin validar en el servidor.
-- Al menos una validación real de servidor (campo requerido, tipo numérico,
-  longitud, etc.).
-- Mantén `$config['csrf_protection']` activo — los formularios deben seguir
-  incluyendo el token vía `form_open()`.
+No se utilizan arrays en memoria ni datos almacenados directamente en el código.
 
-### Entregables
+---
 
-- La carpeta del CRUD funcionando (o el commit/rama correspondiente si ya
-  vive en el repositorio del equipo).
-- Captura de pantalla de las 4 operaciones (listar, crear, editar, eliminar)
-  funcionando contra MySQL/MariaDB.
+## 9. Modelo
+
+El modelo se encuentra en:
+
+```text
+application/models/Cliente_model.php
+```
+
+El modelo utiliza **Query Builder de CodeIgniter 3** para trabajar con la base de datos.
+
+Implementa las operaciones principales:
+
+```text
+obtener_todos()
+obtener()
+crear()
+actualizar()
+eliminar()
+```
+
+Estas operaciones utilizan los métodos de Query Builder:
+
+```text
+get()
+insert()
+update()
+delete()
+```
+
+Esto permite separar la lógica relacionada con la base de datos del controlador.
+
+---
+
+## 10. Controlador
+
+El controlador se encuentra en:
+
+```text
+application/controllers/Clientes.php
+```
+
+Implementa las acciones principales:
+
+```text
+index()
+crear()
+editar()
+eliminar()
+```
+
+El controlador se encarga de:
+
+* Recibir las peticiones.
+* Cargar el modelo.
+* Ejecutar las operaciones correspondientes.
+* Validar los datos.
+* Enviar información a las vistas.
+* Redirigir al usuario después de completar una operación.
+
+---
+
+## 11. Vistas
+
+Las vistas del CRUD de clientes se encuentran en:
+
+```text
+application/views/clientes/
+```
+
+La estructura es:
+
+```text
+clientes/
+├── index.php
+├── crear.php
+└── editar.php
+```
+
+### `index.php`
+
+Muestra el listado de clientes y proporciona las acciones para editar o eliminar registros.
+
+### `crear.php`
+
+Contiene el formulario para registrar nuevos clientes.
+
+### `editar.php`
+
+Contiene el formulario para modificar los datos de un cliente existente.
+
+Las vistas reutilizan los archivos:
+
+```text
+application/views/templates/header.php
+application/views/templates/footer.php
+```
+
+Estos contienen la estructura común de la interfaz y Bootstrap 5.
+
+---
+
+## 12. Validación de formularios
+
+El proyecto utiliza la librería:
+
+```text
+form_validation
+```
+
+de CodeIgniter 3.
+
+Los campos del cliente cuentan con validaciones para evitar registros incorrectos.
+
+Entre las validaciones utilizadas se encuentran:
+
+* Campo requerido.
+* Longitud máxima.
+* Formato de correo electrónico.
+* Validación de datos enviados desde el formulario.
+
+La validación se realiza en el servidor antes de ejecutar las operaciones sobre la base de datos.
+
+Esto permite evitar que información incorrecta llegue directamente a MariaDB.
+
+---
+
+## 13. Protección CSRF
+
+La protección CSRF se encuentra activada en:
+
+```text
+application/config/config.php
+```
+
+Mediante:
+
+```php
+$config['csrf_protection'] = TRUE;
+```
+
+Los formularios utilizan los helpers de CodeIgniter 3, como:
+
+```php
+form_open()
+```
+
+Esto permite que CodeIgniter incluya automáticamente el token CSRF correspondiente.
+
+La protección CSRF ayuda a evitar que formularios externos realicen peticiones no autorizadas contra la aplicación utilizando la sesión del usuario.
+
+---
+
+## 14. Ordenamiento del listado
+
+El listado de clientes fue configurado para mostrar los registros ordenados por su identificador de manera ascendente.
+
+Por ejemplo:
+
+```text
+ID 2
+ID 3
+ID 4
+...
+```
+
+Esto se realiza desde el modelo mediante Query Builder.
+
+De esta manera, el orden mostrado por la aplicación coincide con el orden esperado de los registros.
+
+---
+
+## 15. Estructura relevante del proyecto
+
+```text
+codeigniter-productos-crud/
+│
+├── application/
+│   ├── controllers/
+│   │   ├── Clientes.php
+│   │   └── Productos.php
+│   │
+│   ├── models/
+│   │   ├── Cliente_model.php
+│   │   └── Producto_model.php
+│   │
+│   ├── views/
+│   │   ├── clientes/
+│   │   │   ├── index.php
+│   │   │   ├── crear.php
+│   │   │   └── editar.php
+│   │   │
+│   │   ├── productos/
+│   │   └── templates/
+│   │
+│   └── config/
+│       ├── config.php
+│       ├── database.php
+│       └── routes.php
+│
+├── database/
+│   ├── schema.sql
+│   └── schema_clientes.sql
+│
+├── vendor/
+├── .env.example
+├── composer.json
+├── index.php
+└── README.md
+```
+
+---
+
+## 16. Rutas principales
+
+El controlador de clientes puede accederse mediante:
+
+```text
+http://localhost:8080/clientes
+```
+
+Crear un cliente:
+
+```text
+http://localhost:8080/clientes/crear
+```
+
+Editar un cliente:
+
+```text
+http://localhost:8080/clientes/editar/{id}
+```
+
+Eliminar un cliente:
+
+```text
+http://localhost:8080/clientes/eliminar/{id}
+```
+
+El controlador `Productos` se mantiene como parte del ejemplo original del proyecto.
+
+La ruta por defecto de la aplicación está configurada en:
+
+```text
+application/config/routes.php
+```
+
+Actualmente:
+
+```php
+$route['default_controller'] = 'productos';
+```
+
+---
+
+## 17. Ejecución
+
+Para iniciar el servidor de desarrollo de PHP se utiliza:
+
+```bash
+php -S localhost:8080
+```
+
+Luego se puede acceder a:
+
+```text
+http://localhost:8080/clientes
+```
+
+También se puede acceder a la página principal:
+
+```text
+http://localhost:8080/
+```
+
+El servidor debe permanecer ejecutándose en la terminal mientras se utiliza la aplicación.
+
+---
+
+# 18. Problemas encontrados y soluciones
+
+Durante la instalación y configuración del proyecto se encontraron varios problemas técnicos.
+
+### 18.1. Redirección de archivos SQL en PowerShell
+
+Inicialmente se intentó ejecutar:
+
+```powershell
+mysql -u root -p < database/schema.sql
+```
+
+PowerShell no utiliza el operador `<` de la misma forma que Bash para este tipo de redirección.
+
+Se solucionó ejecutando el script directamente desde el cliente de MariaDB.
+
+También se puede utilizar:
+
+```bash
+mariadb -u root -p productos_crud < database/schema_clientes.sql
+```
+
+desde un entorno que soporte correctamente dicha redirección.
+
+### 18.2. Variables de entorno
+
+La aplicación inicialmente no estaba obteniendo correctamente las variables de `.env` mediante `getenv()`.
+
+Se verificó la instalación de:
+
+```text
+vlucas/phpdotenv v5.6.4
+```
+
+y se comprobó la carga de las variables utilizando `$_ENV` y `$_SERVER`.
+
+Posteriormente se ajustó la carga de `phpdotenv` para que las variables estuvieran disponibles para la configuración de la base de datos.
+
+### 18.3. Conexión con MariaDB
+
+Se verificó que MariaDB estuviera ejecutándose correctamente y que utilizara el puerto:
+
+```text
+3306
+```
+
+También se comprobó la conexión utilizando el usuario `root`.
+
+La versión utilizada finalmente fue:
+
+```text
+MariaDB 12.3.2
+```
+
+### 18.4. Configuración de sesiones
+
+CodeIgniter mostró inicialmente errores relacionados con el almacenamiento de sesiones:
+
+```text
+mkdir(): Invalid path
+session_start(): Failed to initialize storage module
+```
+
+Se corrigió la configuración del directorio de almacenamiento de sesiones para permitir que CodeIgniter pudiera iniciar correctamente las sesiones.
+
+Esto permitió que funcionaran correctamente los mensajes `flashdata` utilizados después de las operaciones CRUD.
+
+### 18.5. Acceso a las rutas
+
+Durante las primeras pruebas se intentó acceder a algunas rutas utilizando un puerto diferente al servidor que estaba ejecutándose.
+
+Finalmente se estableció el uso consistente del servidor de desarrollo:
+
+```text
+http://localhost:8080
+```
+
+Por ejemplo:
+
+```text
+http://localhost:8080/clientes
+```
+
+---
+
+# 19. Evidencias de funcionamiento
+
+El ejercicio requiere demostrar las cuatro operaciones principales del CRUD mediante capturas de pantalla.
+
+Las evidencias deben incluir:
+
+### 1. Listar
+
+Listado de clientes obtenidos desde MariaDB.
+
+![Listado de clientes](Imagenes/Listar.png)
+
+### 2. Crear
+
+Formulario y resultado de la creación de un nuevo cliente.
+
+![Creación de cliente](Imagenes/Crear.png)
+
+### 3. Editar
+
+Modificación de un cliente existente y comprobación del cambio.
+
+![Edición de cliente](Imagenes/Editar.png)
+
+### 4. Eliminar
+
+Eliminación de un cliente y comprobación de que ya no aparece en el listado.
+
+![Eliminación de cliente](Imagenes/Eliminar.png)
+
+### Evidencia adicional recomendada
+
+También se recomienda incluir una captura de la validación de formularios al intentar enviar información incompleta o incorrecta.
+
+---
+
+# 20. Reflexión técnica
+
+## 20.1. ¿Qué fue lo que más te costó entender del framework?
+
+Lo que más me costó entender inicialmente fue la relación entre las diferentes partes de la estructura de CodeIgniter 3, especialmente cómo se comunican el controlador, el modelo y las vistas.
+
+Al principio podía identificar cada archivo, pero no tenía completamente claro cuál debía encargarse de cada responsabilidad. Al desarrollar el CRUD de clientes pude comprender mejor que el controlador recibe la petición y coordina el proceso, el modelo se encarga principalmente de trabajar con la base de datos y las vistas muestran la información al usuario.
+
+También fue necesario familiarizarme con algunas características propias de CodeIgniter 3, como los helpers de formularios, Query Builder y `form_validation`.
+
+---
+
+## 20.2. ¿Qué parte de la estructura del proyecto te pareció más importante?
+
+La estructura que me pareció más importante fue la separación entre:
+
+```text
+controllers/
+models/
+views/
+```
+
+Esta separación facilita organizar el código y evitar que toda la lógica de la aplicación se encuentre en un solo archivo.
+
+El modelo contiene las operaciones relacionadas con la base de datos, el controlador coordina el flujo de la aplicación y las vistas se encargan de presentar la información.
+
+Considero que esta organización también facilita el mantenimiento y la ampliación del proyecto.
+
+---
+
+## 20.3. ¿Cómo funciona una petición desde que el usuario realiza una acción hasta que obtiene una respuesta?
+
+Cuando el usuario realiza una acción, por ejemplo, presionar el botón **"Nuevo cliente"**, el navegador envía una petición hacia la aplicación.
+
+CodeIgniter recibe la petición y, mediante el sistema de rutas, determina qué controlador y método deben ejecutarse.
+
+Por ejemplo:
+
+```text
+/clientes/crear
+```
+
+se dirige al controlador:
+
+```text
+Clientes
+```
+
+y a su método:
+
+```text
+crear()
+```
+
+El controlador puede cargar el modelo y utilizarlo para consultar o modificar información en MariaDB.
+
+Cuando se trata de un formulario, primero se ejecutan las validaciones correspondientes. Si los datos son válidos, el modelo realiza la operación mediante Query Builder.
+
+Finalmente, el controlador carga una vista o realiza una redirección. El navegador recibe la respuesta y muestra el resultado al usuario.
+
+De forma resumida:
+
+```text
+Usuario
+   ↓
+Petición HTTP
+   ↓
+Rutas de CodeIgniter
+   ↓
+Controlador
+   ↓
+Modelo
+   ↓
+MariaDB
+   ↓
+Modelo
+   ↓
+Controlador
+   ↓
+Vista / Redirección
+   ↓
+Respuesta al navegador
+```
+
+---
+
+## 20.4. Tres buenas prácticas encontradas
+
+### 1. Separación de responsabilidades
+
+Mantener controladores, modelos y vistas separados permite organizar mejor el código.
+
+Es importante porque facilita encontrar errores y modificar una parte de la aplicación sin afectar innecesariamente las demás.
+
+### 2. Validación de datos en el servidor
+
+Los datos enviados por el usuario no deben considerarse válidos automáticamente.
+
+La utilización de `form_validation` permite comprobar los datos antes de almacenarlos en MariaDB.
+
+Esto ayuda a mantener la integridad de la información.
+
+### 3. Protección contra CSRF
+
+Mantener activada la protección CSRF es importante para evitar peticiones no autorizadas realizadas mediante formularios externos.
+
+En este proyecto se utilizó:
+
+```php
+$config['csrf_protection'] = TRUE;
+```
+
+junto con los helpers de formularios de CodeIgniter.
+
+### 4. Uso de variables de entorno
+
+La configuración de la base de datos se mantiene en `.env` en lugar de escribir directamente las credenciales dentro del código.
+
+Esto facilita cambiar la configuración entre diferentes entornos y evita almacenar credenciales directamente en el repositorio.
+
+---
+
+## 20.5. Problema técnico y solución
+
+Uno de los problemas técnicos más importantes fue la configuración de la conexión entre CodeIgniter y MariaDB.
+
+La aplicación inicialmente mostraba errores de autenticación porque CodeIgniter no estaba recibiendo correctamente las credenciales desde las variables de entorno.
+
+Para solucionarlo se comprobó la configuración de `phpdotenv`, la existencia del archivo `.env`, las variables `DB_USERNAME` y `DB_DATABASE`, y la configuración de `application/config/database.php`.
+
+Después de corregir la carga de las variables se verificó que CodeIgniter pudiera conectarse correctamente a MariaDB.
+
+También se comprobó directamente la conexión desde el cliente de MariaDB y se confirmó que el servidor utilizaba el puerto `3306`.
+
+---
+
+## 20.6. ¿Qué aprendiste durante esta actividad que será útil para el proyecto del módulo?
+
+Esta actividad me permitió comprender de una manera más práctica cómo trabajar con CodeIgniter 3 y cómo estructurar una aplicación CRUD.
+
+Aprendí a crear modelos utilizando Query Builder, controlar las operaciones mediante controladores, crear vistas reutilizables y utilizar las herramientas de validación y protección CSRF proporcionadas por el framework.
+
+También aprendí a configurar una aplicación para trabajar con variables de entorno y una base de datos MariaDB.
+
+Considero que este conocimiento será útil para el proyecto de **Oficina del Agua**, porque el sistema requerirá varias entidades y operaciones similares. La experiencia adquirida con el CRUD de clientes puede utilizarse como base para desarrollar otros módulos del proyecto de forma más organizada y segura.
+
+---
+
+# 21. Conclusión
+
+El ejercicio permitió poner en práctica el funcionamiento de **CodeIgniter 3** mediante la construcción de un CRUD completo para la entidad `clientes`.
+
+Se logró implementar la conexión con **MariaDB 12.3.2**, operaciones de creación, consulta, actualización y eliminación, validación de formularios, protección CSRF y separación entre modelos, controladores y vistas.
+
+El resultado sirve como una base práctica para continuar con el desarrollo del proyecto integrador **Oficina del Agua**.
